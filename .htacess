@@ -1,0 +1,79 @@
+# Ativa o mecanismo de rewrite
+RewriteEngine On
+
+# Define a base do site, ajuste se seu projeto estiver em outra pasta
+RewriteBase /pangareflix/
+
+# --- URLs amigáveis: Remove .php das URLs ---
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# --- Roteamento personalizado para páginas específicas ---
+
+# Página inicial
+RewriteRule ^(index)?$ index.php [L]
+
+# Catálogo de filmes (ex: /catalogo)
+RewriteRule ^catalogo/?$ filmes.php [L]
+
+# Página de detalhes do filme (ex: /filmes/23)
+RewriteRule ^filmes/([0-9]+)/?$ filme.php?id=$1 [QSA,L]
+
+# Painel administrativo
+RewriteRule ^admin/painel/?$ pages/admin/painel.php [L]
+
+# Página para adicionar filme (admin)
+RewriteRule ^admin/adicionar-filme/?$ pages/admin/adicionar_filme.php [L]
+
+# Página para editar filme (admin) com id (ex: /admin/editar-filme/10)
+RewriteRule ^admin/editar-filme/([0-9]+)/?$ pages/admin/editar_filmes.php?id=$1 [QSA,L]
+
+# Página para remover filme (admin) com id (ex: /admin/remover-filme/10)
+RewriteRule ^admin/remover-filme/([0-9]+)/?$ pages/admin/remover_filme.php?id=$1 [QSA,L]
+
+# Importar filmes da API TMDb (admin)
+RewriteRule ^admin/importar-tmdb/?$ pages/admin/importar_tmdb.php [L]
+
+# Página de login
+RewriteRule ^login/?$ login.php [L]
+
+# Página de logout
+RewriteRule ^logout/?$ logout.php [L]
+
+# Página de cadastro de usuário
+RewriteRule ^cadastro/?$ cadastro.php [L]
+
+# Página de perfil do usuário
+RewriteRule ^perfil/?$ perfil.php [L]
+
+# Página de comentários (excluir comentário, admin)
+RewriteRule ^admin/excluir-comentario/([0-9]+)/?$ pages/admin/excluir_comentario.php?id=$1 [QSA,L]
+
+# --- Redireciona URLs sem barra final para barra (opcional) ---
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [L,R=301]
+
+# --- Bloqueia acesso direto a arquivos sensíveis ---
+<FilesMatch "(\.env|config\.php|db\.php|\.htaccess)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# --- Página de erro 404 personalizada ---
+ErrorDocument 404 /404.php
+
+# --- Redireciona www para não-www (opcional) ---
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# --- Habilita cache para arquivos estáticos (exemplo) ---
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
